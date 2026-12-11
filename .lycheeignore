@@ -7,4 +7,3 @@
 ^https://webflow\.com/oauth/
 # Webflow's dashboard and Designer (need a login)
 ^https://webflow\.com/(dashboard|design)
-# The integrations site gets its Webflow page when the plugin is added there (remove this line then)
