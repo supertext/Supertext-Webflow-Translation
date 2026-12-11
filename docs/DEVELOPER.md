@@ -1,6 +1,6 @@
 # Developer guide — Supertext Translation for Webflow
 
-A hosted app: a Node.js/TypeScript service (Hono, server-rendered pages) that users connect to their Webflow sites with OAuth 2 (a Webflow *Data Client* app). It reads static pages, components and CMS items in the site's primary locale through Webflow's Data API v2, translates them with the Supertext API and writes each language into the site's secondary locale (Webflow Localization). Hosted on Railway. Webflow has no extension point the app could use while editing a secondary locale (Designer Extensions can't be opened in a secondary locale), so the app has its own *Translate* page, like the HubSpot app it was built from.
+A hosted app: a Node.js/TypeScript service (Hono, server-rendered pages) that users connect to their Webflow sites with OAuth 2 (a Webflow *Data Client* app). It reads static pages, components and CMS items in the site's primary locale through Webflow's Data API v2, translates them with the Supertext API and writes each language into the site's secondary locale (Webflow Localize). Hosted on Railway. Webflow has no extension point the app could use while editing a secondary locale (Designer Extensions can't be opened in a secondary locale), so the app has its own *Translate* page, like the HubSpot app it was built from.
 
 ## Repository layout
 
@@ -66,7 +66,7 @@ Webflow Data API v2 (`https://api.webflow.com/v2`). Locale IDs come from `GET /s
 - **Which texts** (`extractItem` in `content.ts`): pages: `title`, `seo.title`, `seo.description`, `openGraph.title`/`description` unless `titleCopied`/`descriptionCopied`; DOM nodes `text` (its `text.html`: rich text through `RichText`, so the element structure stays identical, as Webflow requires), `text-input` (`placeholder`), `select` (all `choices`, translated texts), `submit-button` (`value`, `waitingText`), `search-button` (`value`), `component-instance` (`propertyOverrides` of type Plain Text, Rich Text, Alt Text). `image` nodes are skipped: Webflow's API can't localize images or their alt texts. Components: the definition's nodes and its properties. CMS items: fields of type `PlainText` and `RichText` that are editable, except `slug` (multi-line plain text one segment per line). Only nodes, properties and fields with a translation are written (`Slot`s), in the original's order.
 - **Rich text:** a text block (the innermost element with letters and no block element inside) is one segment with its inline tags and their attributes (`data-w-id` must survive: Webflow uses it to keep links and custom attributes across locales). Left alone: `script`, `style`, `code`, `pre`, `iframe`, `<wf-component>` (components in CMS rich text), elements with class `w-embed` or `data-rt-embed-type` (custom code), `translate="no"`, class `notranslate`. Template tokens (`{{ … }}`, `{% … %}`, `{# … #}`) travel as `<span data-hs="N" translate="no">` placeholders; a segment that loses or doubles one is refused (`tokensLost`) before anything is written.
 - **"Translated before":** a page or component in a secondary locale always shows something (the primary's text where nothing was localized), and CMS variants may have been made by hand, so the app decides by **its own records** (`translations` table: kind, item, language): a recorded language is kept unless *Update existing translations* (`overwrite`). The Translate page's marks are the same records.
-- **Addresses** (`Account.translateUrls`): only the first time the app translates an item into a language and, for CMS items, only into a variant it adds (`variantLocales` before translating); the slug's words travel with the other segments and come back as an ASCII slug (`slug.ts`). Pages: `PUT /pages/{id}?localeId=` with `slug`, which Webflow ignores without the Localization Advanced or Enterprise add-on, for the home page and utility pages. CMS items: `PATCH` with `fieldData.slug` after the variant is added. A refused address is logged; the translation stays.
+- **Addresses** (`Account.translateUrls`): only the first time the app translates an item into a language and, for CMS items, only into a variant it adds (`variantLocales` before translating); the slug's words travel with the other segments and come back as an ASCII slug (`slug.ts`). Pages: `PUT /pages/{id}?localeId=` with `slug`, which Webflow ignores without the Localize Advanced or Enterprise add-on, for the home page and utility pages. CMS items: `PATCH` with `fieldData.slug` after the variant is added. A refused address is logged; the translation stays.
 - **Publishing** (`Account.publishTranslations`, CMS items only): `POST /collections/{id}/items/publish` with `items: [{ id, cmsLocaleIds: [locale] }]`; its `errors` become `publishError`, never a failed translation. Page and component content goes live with the next site publish; the app never calls `POST /sites/{id}/publish` (it would publish everyone's unfinished work, and Webflow allows one site publish a minute).
 - **Not translated:** images and alt texts on pages (API limit), styles and classes, CMS template page static text (the DOM endpoint returns nothing for them), option field names, reference fields, ecommerce products (`ecommerce:*`, not requested yet), forms' success and error messages (not in the DOM endpoint), the site's 404 and password pages.
 
@@ -93,7 +93,7 @@ As in the HubSpot app (`src/translation/reviews.ts`): offered with the platform 
 
 ## Interface languages
 
-English, German, French and Italian. Webflow doesn't pass the user's language to outside pages, so the app follows the browser's `Accept-Language`, unless *Settings → Interface language* chose one for this browser (cookie `st_locale`); the connect page offers the four as links (`?lang=`). Strings live in `src/i18n/{en,de,fr,it}.ts` (typed; `tests/i18n.test.ts` checks keys, placeholders, URLs, "Supertext" and "Webflow"). **New or changed strings get all four languages in the same commit**, formal address, Webflow's menu names that have no translation in English (*Site settings → Localization*), French narrow no-break space before `? ! : ;`.
+English, German, French and Italian. Webflow doesn't pass the user's language to outside pages, so the app follows the browser's `Accept-Language`, unless *Settings → Interface language* chose one for this browser (cookie `st_locale`); the connect page offers the four as links (`?lang=`). Strings live in `src/i18n/{en,de,fr,it}.ts` (typed; `tests/i18n.test.ts` checks keys, placeholders, URLs, "Supertext" and "Webflow"). **New or changed strings get all four languages in the same commit**, formal address, Webflow's menu names that have no translation in English (*Localize panel → Locales*), French narrow no-break space before `? ! : ;`.
 
 ## Look and feel
 
@@ -177,7 +177,7 @@ Without `DATABASE_URL` everything is kept in memory.
 
 ## Screenshots
 
-`npm run docs:screenshots` (`tests/docs/screenshots.ts`, Playwright; `CHROME=/path` or Playwright's Chromium) runs the app against the stand-in Webflow and, with `SUPERTEXT_API_KEY` (CI's secret), the real Supertext API; without it the Supertext stand-in. It connects, saves the settings, translates a page, CMS items and a batch, exports and imports a file, and writes `docs/images/*.png` (1×, cropped), then checks that every page fits a 390 px phone screen. The E2E workflow regenerates them and commits changed images to `main`. Screenshots of Webflow's own screens (Localization settings, a translated page in the Designer) are added from the demo site once it exists.
+`npm run docs:screenshots` (`tests/docs/screenshots.ts`, Playwright; `CHROME=/path` or Playwright's Chromium) runs the app against the stand-in Webflow and, with `SUPERTEXT_API_KEY` (CI's secret), the real Supertext API; without it the Supertext stand-in. It connects, saves the settings, translates a page, CMS items and a batch, exports and imports a file, and writes `docs/images/*.png` (1×, cropped), then checks that every page fits a 390 px phone screen. The E2E workflow regenerates them and commits changed images to `main`. Screenshots of Webflow's own screens (Localize settings, a translated page in the Designer) are added from the demo site once it exists.
 
 ## End-to-end tests
 
@@ -245,7 +245,7 @@ Needs admin rights in a Webflow workspace; Webflow's troubleshooting notes also 
 
 ## Demo
 
-The demo is a Webflow site with Localization set up by hand (Webflow sites can't be created from Railway variables): the sample content of `tests/standin/seed.ts` (English, with German, French and Italian for Switzerland), on a plan with CMS and the Localization add-on. Webflow users are invited by hand: a site admin for Supertext staff (`DEMO_ADMIN_EMAIL`) and an editor for tests and screenshots (`DEMO_EDITOR_EMAIL`); values never go in the repo, in chat or in logs. `SUPERTEXT_API_KEY_ACCOUNT` is the demo site's ID.
+The demo is a Webflow site with Localize set up by hand (Webflow sites can't be created from Railway variables): the sample content of `tests/standin/seed.ts` (English, with German, French and Italian for Switzerland), on a plan with CMS and the Localize add-on. Webflow users are invited by hand: a site admin for Supertext staff (`DEMO_ADMIN_EMAIL`) and an editor for tests and screenshots (`DEMO_EDITOR_EMAIL`); values never go in the repo, in chat or in logs. `SUPERTEXT_API_KEY_ACCOUNT` is the demo site's ID.
 
 ## Releasing
 
@@ -264,7 +264,7 @@ Never tag or create releases by hand.
   - that `GET /collections/{id}/items` with `filter[id][eq]` and several `cmsLocaleId` lists the item's variants as documented;
   - that `POST /pages/{id}/dom` accepts translated rich text whose inline tags carry the same attributes (`data-w-id`), and what its `errors` say otherwise;
   - the update of a component instance's overrides (`propertyOverrides`) and of component properties of type *Alt Text*;
-  - whether page `slug` writes are silently ignored without the Localization Advanced add-on, as documented;
+  - whether page `slug` writes are silently ignored without the Localize Advanced add-on, as documented;
   - how editor links into the Designer (`webflow.com/design/<shortName>?pageId=…`, `?workflow=cms&collectionId=…&itemId=…`) behave, and whether the Designer opens in the right locale;
   - the rate limits on a CMS plan with a large batch.
 - Images and their alt texts on pages can't be localized through Webflow's API; editors replace them in the Designer.

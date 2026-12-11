@@ -2,7 +2,7 @@
 
 Part of Supertext's translation plugins project: Supertext AI translation for the top open source CMS, PIM, shop and email systems. Each system has its own repo named `Supertext/<System>-Supertext-Translation`.
 
-This repo (`Supertext/Supertext-Webflow-Translation`, named so by Remy when he created it) is a **hosted Webflow app**: a Node.js/TypeScript service (Hono, server-rendered pages), a Webflow *Data Client* app that users connect to their sites with OAuth. It translates static pages, component definitions and CMS items from the site's primary locale into its secondary locales (Webflow Localization) through Webflow's Data API v2, started on the app's *Translate* page. Built from the HubSpot app (`Supertext/HubSpot-Supertext-Translation`) and kept close to its features. Hosted on Railway. See `docs/DEVELOPER.md`.
+This repo (`Supertext/Supertext-Webflow-Translation`, named so by Remy when he created it) is a **hosted Webflow app**: a Node.js/TypeScript service (Hono, server-rendered pages), a Webflow *Data Client* app that users connect to their sites with OAuth. It translates static pages, component definitions and CMS items from the site's primary locale into its secondary locales (Webflow Localize) through Webflow's Data API v2, started on the app's *Translate* page. Built from the HubSpot app (`Supertext/HubSpot-Supertext-Translation`) and kept close to its features. Hosted on Railway. See `docs/DEVELOPER.md`.
 
 ## Documentation rule (always)
 
@@ -27,7 +27,7 @@ Wording: "No Supertext account yet? Create one at supertext.com. Generate your A
 
 ## UI languages (always)
 
-The app's pages are in English, German, French and Italian. Webflow doesn't pass a language, so the app follows the browser's `Accept-Language`, unless *Settings → Interface language* chose one for that browser (cookie `st_locale`; the connect page has the same choice as links, `?lang=`). Strings live in `src/i18n/{en,de,fr,it}.ts` (typed: a missing key fails `npm run typecheck`; `tests/i18n.test.ts` checks placeholders, URLs, "Supertext" and "Webflow"). **New or changed strings get all four languages in the same commit.** Formal address (Sie, vous, Lei), Webflow's own terms, Webflow menu names in English (*Site settings → Localization*), "Supertext", placeholders and URLs never translated. Errors shown in the UI are `LocalizedError`s with a `code` (`error.<code>`).
+The app's pages are in English, German, French and Italian. Webflow doesn't pass a language, so the app follows the browser's `Accept-Language`, unless *Settings → Interface language* chose one for that browser (cookie `st_locale`; the connect page has the same choice as links, `?lang=`). Strings live in `src/i18n/{en,de,fr,it}.ts` (typed: a missing key fails `npm run typecheck`; `tests/i18n.test.ts` checks placeholders, URLs, "Supertext" and "Webflow"). **New or changed strings get all four languages in the same commit.** Formal address (Sie, vous, Lei), Webflow's own terms, Webflow menu names in English (*Localize panel → Locales*), "Supertext", placeholders and URLs never translated. Errors shown in the UI are `LocalizedError`s with a `code` (`error.<code>`).
 
 ## Plugin version on the settings screen (always)
 
@@ -51,11 +51,11 @@ Before starting work in this repo, look at its open findings and fix what the ta
 
 ## Demo accounts rule (always)
 
-The demo is a Webflow site with Localization set up by hand (see `docs/DEVELOPER.md` → *Demo*): Webflow users are invited by hand, so the `DEMO_*` accounts are Webflow users (a site admin for Supertext staff, an editor for tests and screenshots). Values never go in the repo, in chat or in logs.
+The demo is a Webflow site with Localize set up by hand (see `docs/DEVELOPER.md` → *Demo*): Webflow users are invited by hand, so the `DEMO_*` accounts are Webflow users (a site admin for Supertext staff, an editor for tests and screenshots). Values never go in the repo, in chat or in logs.
 
 ## Screenshots rule (always)
 
-The user guide and installation guide include screenshots, taken by `npm run docs:screenshots` (Playwright, `tests/docs/screenshots.ts`) against the stand-in Webflow API and the real Supertext API (CI secret `SUPERTEXT_API_KEY`, *Classic API* ticked as in a new installation; the Supertext stand-in, which returns translations of the sample site from `tests/standin/samples.json`, only without a key), stored in `docs/images/` at 1× scale with alt text, and regenerated in the same commit whenever the UI they show changes. Demo movies aren't adapted yet. Screenshots of Webflow's own screens (Localization settings, a translated page in the Designer) are added from the demo site once it exists. No secrets, no customer data, no local URLs.
+The user guide and installation guide include screenshots, taken by `npm run docs:screenshots` (Playwright, `tests/docs/screenshots.ts`) against the stand-in Webflow API and the real Supertext API (CI secret `SUPERTEXT_API_KEY`, *Classic API* ticked as in a new installation; the Supertext stand-in, which returns translations of the sample site from `tests/standin/samples.json`, only without a key), stored in `docs/images/` at 1× scale with alt text, and regenerated in the same commit whenever the UI they show changes. Demo movies aren't adapted yet. Screenshots of Webflow's own screens (Localize settings, a translated page in the Designer) are added from the demo site once it exists. No secrets, no customer data, no local URLs.
 
 ## Shared Supertext protocol
 

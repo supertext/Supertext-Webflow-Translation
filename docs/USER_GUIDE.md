@@ -54,7 +54,7 @@ Formatting, links (with their `data-w-id`) and the structure of each text stay e
 
 ### Addresses
 
-The first time an item is translated into a language, its address is translated too (`/de-ch/about-us` → `/de-ch/ueber-uns`): for CMS items, and for pages if your site's Localization plan allows localized slugs. Later translations keep the address.
+The first time an item is translated into a language, its address is translated too (`/de-ch/about-us` → `/de-ch/ueber-uns`): for CMS items, and for pages if your site's Localize plan allows localized slugs. Later translations keep the address.
 
 ## Update existing translations
 
