@@ -5,3 +5,4 @@
 10031	IGNORE	(User Controllable HTML Element Attribute) ?kind= and ?show= are checked against fixed lists; output is escaped
 10104	IGNORE	(User Agent Fuzzer) informational
 10049	IGNORE	(Non-Storable Content) informational: pages are private (Cache-Control: no-cache, private) on purpose
+10055	IGNORE	(CSP: Notices) report-uri is kept next to report-to on purpose: browsers without report-to still send CSP reports

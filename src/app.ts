@@ -162,6 +162,11 @@ export function createApp(deps: AppDeps, built: ReturnType<typeof services> = se
     c.header('Reporting-Endpoints', `csp="${CSP_REPORT_URL}"`);
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
     c.header('X-Content-Type-Options', 'nosniff');
+    // Cross-origin isolation: the app loads nothing from other origins (no images from Webflow, unlike the
+    // HubSpot app's Images tab), and nothing of it may be embedded or opened as another site's window.
+    c.header('Cross-Origin-Embedder-Policy', 'require-corp');
+    c.header('Cross-Origin-Opener-Policy', 'same-origin');
+    c.header('Cross-Origin-Resource-Policy', 'same-origin');
     // The app needs no camera, microphone, location or other browser features.
     c.header('Permissions-Policy', PERMISSIONS_POLICY);
     // Browsers that saw the app over HTTPS never use plain HTTP for it again (for a year).

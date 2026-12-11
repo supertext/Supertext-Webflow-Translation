@@ -25,6 +25,9 @@ describe('security headers', () => {
     expect(response.headers.get('reporting-endpoints')).toBe('csp="https://pluginhealth.supertext.com/api/v1/csp-report"');
     expect(csp).toContain('report-to csp');
     expect(PERMISSIONS_POLICY).toContain('camera=()');
+    expect(response.headers.get('cross-origin-embedder-policy')).toBe('require-corp');
+    expect(response.headers.get('cross-origin-opener-policy')).toBe('same-origin');
+    expect(response.headers.get('cross-origin-resource-policy')).toBe('same-origin');
   });
 });
 
