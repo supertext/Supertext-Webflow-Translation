@@ -21,6 +21,7 @@ The primary language is never changed. Pages and components go live in that lang
 - Translated page addresses (slugs) need the **Localization Advanced** or **Enterprise** plan; without it Webflow keeps the original's address for pages (CMS items get translated addresses on any plan).
 - A **Supertext account** and an API key (see below).
 - Webflow's EU-hosted workspaces (Enterprise) aren't supported yet: they need a separate app registration.
+- Until the app is approved for the Webflow App Marketplace, only members of Supertext's app workspace and invited test users can connect it.
 
 ## 1. Get a Supertext account and API key
 

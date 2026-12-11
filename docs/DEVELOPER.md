@@ -235,10 +235,13 @@ Never commit these values. **Changing `APP_ENCRYPTION_KEY`:** put the old key in
 
 ## Registering the app in Webflow
 
-1. In a Webflow workspace where you are an admin: **Workspace settings → Apps & Integrations → App Development → Create an App**. Name *Supertext Translation*, homepage https://www.supertext.com, the Supertext logo.
-2. Building blocks: **Data Client (REST API)** only (no Designer Extension). Redirect URI `<APP_URL>/oauth/callback`. Scopes: *Sites* read, *Pages* read and write, *Components* read and write, *CMS* read and write, *Authorized user* read.
-3. Copy the client ID and secret into the Railway variables `WEBFLOW_CLIENT_ID` and `WEBFLOW_CLIENT_SECRET`.
-4. The app can be installed from its install link (Apps & Integrations → App Development → *Install*) into sites of any workspace before it is listed. Listing it in the **Webflow App Marketplace** is a separate review by Webflow.
+Needs admin rights in a Webflow workspace; Webflow's troubleshooting notes also ask for an email-verified account with two-factor authentication and a workspace plan that allows app development. Webflow recommends a separate development workspace (the free Developer Workspace).
+
+1. **Workspace settings → Apps & Integrations → App Development → Create an App.** Name *Supertext Translation*, description (at most 140 characters, e.g. "Translate pages, components and CMS items into your site's locales with Supertext's Swiss AI translation."), the Supertext icon, homepage https://www.supertext.com. Leave *Restrict app installation to a specific site* off (users choose their sites when they connect).
+2. **Continue → building blocks: Data Client** only (no Designer Extension).
+3. **Redirect URI** `<APP_URL>/oauth/callback` (must match exactly, no trailing slash; for the Railway service https://webflow-production-515feee1.up.railway.app/oauth/callback). **Scopes:** *Sites* read, *Pages* read and write, *Components* read and write, *CMS* read and write, *Authorized user* read. Then **Create app**.
+4. The app's details (Apps & Integrations → App Development) show the **client ID** and **client secret** (only workspace admins see the secret): copy them into the Railway variables `WEBFLOW_CLIENT_ID` and `WEBFLOW_CLIENT_SECRET`. Never commit them or paste them in chat.
+5. **Who can install it:** until Webflow approves and publishes the app in the **Webflow App Marketplace**, only users of the app's own workspace can connect it (and sites they can reach); outside test users can be invited before submitting it for review. Scopes can't be added after publishing without a new review.
 
 ## Demo
 
@@ -269,5 +272,5 @@ Never tag or create releases by hand.
 - Forms' success and error messages, CMS template pages' static text, option field names, reference fields and ecommerce products aren't translated (not in the endpoints the app uses, or not requested yet).
 - EU-hosted workspaces need a separate app registration on `eu.webflow.com` and `api.eu.webflow.com`; not supported yet.
 - The demo movies of the other plugins (`docs:movie`, `docs:movie:install`) aren't adapted yet.
-- No Webflow App Marketplace listing yet. A Designer Extension (*Translate this page* inside the Designer) could come later; Webflow doesn't open apps while the Designer is in a secondary locale.
+- No Webflow App Marketplace listing yet: until Webflow approves it, only members of the app's workspace (and invited test users) can connect it. A Designer Extension (*Translate this page* inside the Designer) could come later; Webflow doesn't open apps while the Designer is in a secondary locale.
 - Jobs run inside the web process (one Railway instance); a restart marks a running job *interrupted*. Expert review quotes are kept in memory for an hour.
