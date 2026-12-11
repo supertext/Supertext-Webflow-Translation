@@ -1,0 +1,37 @@
+{
+  "name": "webflow-supertext-translation",
+  "version": "0.1.0",
+  "description": "Supertext AI translation for Webflow: pages, components and CMS items translated into the site's Webflow Localization locales.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "standin": "tsx tests/standin/server.ts",
+    "docs:screenshots": "tsx tests/docs/screenshots.ts",
+    "webflow:probe": "tsx scripts/probe.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23",
+    "node-html-parser": "^9.0.7",
+    "pg": "^8.23.1",
+    "supertext-plugin-health": "file:vendor/supertext-plugin-health",
+    "supertext-sdk": "file:vendor/supertext-sdk"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "playwright": "1.65.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,47 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Releases are taken a week after they come out, so a compromised version is usually withdrawn by then.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    # Major versions we can't take yet (see docs/DEVELOPER.md → Dependency updates):
+    ignore:
+      - dependency-name: "typescript"  # TypeScript 7 is the native compiler; the tooling here still needs 5.x
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"  # types must match the oldest supported Node version (22), not the newest
+        update-types: ["version-update:semver-major"]
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Releases are taken a week after they come out, so a compromised version is usually withdrawn by then.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns: ["*"]
+  # Base images are pinned by digest (OpenSSF Scorecard: Pinned-Dependencies); this keeps the
+  # digests and patch tags current. A new major or minor line (Node 24, PHP 8.6, …) is a decision, not an
+  # update: the CMS has to support it first.
+  - package-ecosystem: "docker"
+    directories:
+      - "/"
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    groups:
+      docker:
+        patterns: ["*"]

@@ -1,0 +1,7 @@
+# ZAP alerts the app accepts (scripts/zap.sh, CI: security-scan.yml). Format: rule id, IGNORE/WARN/FAIL, reason.
+10027	IGNORE	(Suspicious Comments) comments in the app's own script, nothing secret
+10112	IGNORE	(Session Management Response Identified) informational: the session and OAuth state cookies
+10029	IGNORE	(Cookie Poisoning) ?lang= only accepts en, de, fr, it
+10031	IGNORE	(User Controllable HTML Element Attribute) ?kind= and ?show= are checked against fixed lists; output is escaped
+10104	IGNORE	(User Agent Fuzzer) informational
+10049	IGNORE	(Non-Storable Content) informational: pages are private (Cache-Control: no-cache, private) on purpose

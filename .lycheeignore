@@ -1,0 +1,11 @@
+# Local app and stand-ins (docs and examples)
+^https?://127\.0\.0\.1
+^https?://localhost
+# APIs and OAuth endpoints answer 401/404/405 without credentials
+^https://api\.supertext\.com/
+^https://api\.webflow\.com/
+^https://webflow\.com/oauth/
+# Webflow's dashboard and Designer (need a login)
+^https://webflow\.com/(dashboard|design)
+# The integrations site gets its Webflow page when the plugin is added there (remove this line then)
+^https://integrations\.supertext\.com/en/integrations/webflow$

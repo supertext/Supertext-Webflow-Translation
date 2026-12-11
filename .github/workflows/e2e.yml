@@ -1,0 +1,183 @@
+name: E2E
+
+# The app against the REAL Supertext API: language list check and the end-to-end test
+# (tests/e2e), once with the Classic API (API v1, secret SUPERTEXT_API_KEY, the default of a new
+# installation) and once with the platform API (API v2, secret SUPERTEXT_API_KEY_V2). There is no Webflow site in CI: the app talks to the
+# stand-in Webflow (tests/standin), and the test checks the translations it received.
+# Then the docs screenshots (tests/docs) against the stand-in Webflow and, with the same secret,
+# the real Supertext API, so the guides show real translations (without the secret: the Supertext
+# stand-in). Version reports always go to the stand-in. Changed images are committed to main.
+# See "End-to-end tests" and "Screenshots" in docs/DEVELOPER.md.
+
+on:
+  workflow_dispatch:
+  # A pull request that changes the E2E test itself runs it before merging.
+  pull_request:
+    paths:
+      - 'tests/e2e/**'
+      - '.github/workflows/e2e.yml'
+  schedule:
+    - cron: '9 6 * * 1' # Mondays, 06:09 UTC
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'vendor/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - 'tests/**'
+      - '.github/workflows/e2e.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    name: E2E (live API) and screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      images-changed: ${{ steps.images.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Install the app and the test tools
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      # --- 1. Real Supertext API, stand-in Webflow -------------------------------------------
+      - name: Check for the API key
+        id: key
+        env:
+          SUPERTEXT_API_KEY: ${{ secrets.SUPERTEXT_API_KEY }}
+        run: |
+          if [ -n "$SUPERTEXT_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Secret SUPERTEXT_API_KEY is not set: skipping the tests against the real Supertext API (see docs/DEVELOPER.md → End-to-end tests)."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Language list against the real API
+        if: steps.key.outputs.present == 'true'
+        env:
+          SUPERTEXT_API_KEY: ${{ secrets.SUPERTEXT_API_KEY }}
+          E2E_SOURCE: en
+          E2E_TARGETS: de-CH,fr-CH,it-CH
+        run: node tests/e2e/features.mjs
+
+      # The app and the stand-in Webflow run inside the test (version reports off).
+      - name: End-to-end test against the real API (Classic API, v1)
+        if: steps.key.outputs.present == 'true'
+        env:
+          SUPERTEXT_API_KEY: ${{ secrets.SUPERTEXT_API_KEY }}
+          E2E_API: v1
+        run: npx tsx tests/e2e/live.ts
+
+      # Reports without failing the run: the live platform API doesn't keep links and lists reliably
+      # yet (see docs/DEVELOPER.md → Supertext API protocol). Remove continue-on-error once it does.
+      - name: End-to-end test against the real API (platform API, v2)
+        if: success() || failure()
+        continue-on-error: true
+        env:
+          SUPERTEXT_API_KEY_V2: ${{ secrets.SUPERTEXT_API_KEY_V2 }}
+          E2E_API: v2
+        run: |
+          if [ -z "$SUPERTEXT_API_KEY_V2" ]; then
+            echo "::warning::Secret SUPERTEXT_API_KEY_V2 is not set: skipping the platform API (v2) test."
+            exit 0
+          fi
+          npx tsx tests/e2e/live.ts
+
+      # --- 2. Docs screenshots: stand-in Webflow, real Supertext API -----------------------------
+      - name: Screenshots with the real Supertext API
+        id: shots
+        if: success() || failure()
+        env:
+          # The Classic API, as in a new installation. Without the secret (forks) the script uses the Supertext stand-in.
+          SUPERTEXT_API_KEY: ${{ secrets.SUPERTEXT_API_KEY }}
+        run: npm run docs:screenshots
+
+      - name: Did the screenshots change?
+        id: images
+        if: (success() || failure()) && steps.shots.outcome == 'success'
+        run: |
+          if [ -n "$(git status --porcelain docs/images)" ]; then
+            git status --short docs/images
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload the screenshots
+        if: steps.images.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-images
+          path: docs/images/
+
+      - name: Upload the result pages for debugging
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-debug
+          path: tests/e2e/artifacts/
+          retention-days: 7
+
+  screenshots-commit:
+    name: Commit the new screenshots
+    needs: e2e
+    if: needs.e2e.outputs.images-changed == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 20
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-images
+          path: docs/images/
+
+      # Straight to main, no pull request to review: the images come from the app, and a push
+      # with the workflow's own token starts no other workflow. See "End-to-end tests" in docs/DEVELOPER.md.
+      - name: Commit the images to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/images
+          if git diff --cached --quiet; then
+            echo "The screenshots on main are already up to date."
+            exit 0
+          fi
+          git commit -q -m "Docs: regenerate screenshots" -m "Made by the E2E workflow: $RUN_URL"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          for attempt in 1 2 3; do
+            if git push -q "$remote" HEAD:main; then exit 0; fi
+            echo "main moved on (attempt $attempt): rebasing the screenshot commit"
+            git pull -q --rebase "$remote" main
+          done
+          exit 1
