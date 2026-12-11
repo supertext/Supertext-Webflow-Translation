@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { LocalizedError } from '../i18n/error.js';
 
 /**
@@ -186,8 +187,8 @@ const MAX_RETRY_WAIT_MS = 65_000;
 /** How long to wait before retry `attempt` (0-based): Webflow's Retry-After, else 2, 4, 8, 16 s with jitter. */
 export function webflowRetryDelayMs(attempt: number, retryAfter: string | null): number {
   const seconds = retryAfter !== null ? Number(retryAfter) : Number.NaN;
-  if (Number.isFinite(seconds) && seconds >= 0) return Math.min(MAX_RETRY_WAIT_MS, seconds * 1000 + Math.floor(Math.random() * 500));
-  return Math.min(MAX_RETRY_WAIT_MS, 2000 * 2 ** attempt + Math.floor(Math.random() * 500));
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.min(MAX_RETRY_WAIT_MS, seconds * 1000 + randomInt(500));
+  return Math.min(MAX_RETRY_WAIT_MS, 2000 * 2 ** attempt + randomInt(500));
 }
 
 export class WebflowClient {
