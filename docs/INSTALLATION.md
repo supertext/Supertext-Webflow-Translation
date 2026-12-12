@@ -29,7 +29,7 @@ No Supertext account yet? [Create one at supertext.com](https://www.supertext.co
 
 ## 2. Set up the languages in Webflow (Localize)
 
-The app translates into the languages your site has in Webflow, its **secondary locales**. If your site already has them, go on to step 3.
+The app translates into the languages your site has in [Webflow Localize](https://webflow.com/feature/localize), its **secondary locales** (Webflow's guide: [Webflow Localize overview](https://help.webflow.com/hc/en-us/articles/33961240752147)). If your site already has them, go on to step 3.
 
 1. Open the site in the **Designer**.
 2. Open **Localize panel → Locales** in the left toolbar (or click the globe icon in the top bar → **Manage all locales**).
